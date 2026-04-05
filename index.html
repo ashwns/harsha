@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Will you go to prom with me? 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  /* ── CSS Variables ─────────────────────────── */
+  :root {
+    --pink:    #ff87b2;
+    --rose:    #ff5f9e;
+    --lavender:#c9a7eb;
+    --lilac:   #e8d5f5;
+    --blue:    #a8d8ea;
+    --cream:   #fff5f9;
+    --white:   #ffffff;
+    --text:    #6b3f6b;
+    --shadow:  rgba(255,135,178,0.4);
+  }
+
+  /* ── Reset & Base ───────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Gradient Mesh Background ───────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(201,167,235,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(168,216,234,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,135,178,0.18) 0%, transparent 70%),
+      linear-gradient(160deg, #fff0f7 0%, #f5edff 50%, #edf6ff 100%);
+    z-index: 0;
+  }
+
+  /* ── Floating Particles Canvas ──────────────── */
+  #particleCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Main Card ──────────────────────────────── */
+  .card {
+    position: relative;
+    z-index: 10;
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 2px solid rgba(255,135,178,0.25);
+    border-radius: 36px;
+    padding: 52px 48px 48px;
+    max-width: 560px;
+    width: 90%;
+    text-align: center;
+    box-shadow:
+      0 8px 40px rgba(255,135,178,0.18),
+      0 2px 12px rgba(201,167,235,0.15),
+      inset 0 1px 0 rgba(255,255,255,0.9);
+    animation: cardFloat 6s ease-in-out infinite;
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-8px); }
+  }
+
+  /* ── Character ──────────────────────────────── */
+  .character {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 10px;
+    animation: bounce 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(255,135,178,0.35));
+    line-height: 1;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    40%       { transform: translateY(-16px) rotate(5deg); }
+    60%       { transform: translateY(-10px) rotate(3deg); }
+  }
+
+  /* ── Heading ────────────────────────────────── */
+  h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    color: var(--rose);
+    line-height: 1.3;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 16px rgba(255,95,158,0.22);
+  }
+
+  /* Typewriter cursor */
+  .cursor {
+    display: inline-block;
+    width: 3px;
+    height: 1em;
+    background: var(--rose);
+    margin-left: 3px;
+    vertical-align: middle;
+    border-radius: 2px;
+    animation: blink 0.75s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── Subtitle ───────────────────────────────── */
+  .subtitle {
+    font-size: 1rem;
+    color: var(--text);
+    opacity: 0;
+    line-height: 1.6;
+    margin-bottom: 36px;
+    transition: opacity 0.6s ease;
+    min-height: 3.2em;
+  }
+  .subtitle.show { opacity: 1; }
+
+  /* ── Divider ────────────────────────────────── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.3s;
+  }
+  .divider.show { opacity: 1; }
+  .divider span { font-size: 18px; animation: spin 4s linear infinite; }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--pink), transparent);
+  }
+
+  /* ── Buttons Row ────────────────────────────── */
+  .btn-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.5s;
+  }
+  .btn-row.show { opacity: 1; }
+
+  /* Shared button base */
+  .btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.3px;
+  }
+
+  /* Yes button */
+  .btn-yes {
+    background: linear-gradient(135deg, var(--pink) 0%, var(--rose) 100%);
+    color: #fff;
+    box-shadow: 0 6px 24px var(--shadow), 0 0 0 0 rgba(255,95,158,0);
+    animation: glowPulse 2.5s ease-in-out infinite;
+  }
+  .btn-yes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 60%);
+    border-radius: inherit;
+  }
+  .btn-yes:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 12px 36px var(--shadow);
+  }
+  .btn-yes:active { transform: scale(0.97); }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 6px 24px var(--shadow), 0 0 0 0 rgba(255,95,158,0.4); }
+    50%       { box-shadow: 0 6px 24px var(--shadow), 0 0 18px 4px rgba(255,95,158,0.2); }
+  }
+
+  /* No button */
+  .btn-no {
+    background: rgba(255,255,255,0.7);
+    color: #b09ab0;
+    border: 2px solid rgba(180,150,200,0.3);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    position: fixed; /* will be repositioned by JS */
+    z-index: 20;
+  }
+  .btn-no:hover {
+    background: rgba(255,240,248,0.9);
+  }
+
+  /* ── Music Toggle ───────────────────────────── */
+  .music-btn {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 100;
+    background: rgba(255,255,255,0.85);
+    border: 2px solid rgba(255,135,178,0.35);
+    border-radius: 50px;
+    padding: 10px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--rose);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 16px rgba(255,135,178,0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    backdrop-filter: blur(8px);
+  }
+  .music-btn:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(255,135,178,0.3); }
+  .music-icon { font-size: 1.1rem; }
+  .music-wave {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+  .music-wave span {
+    width: 3px;
+    background: var(--rose);
+    border-radius: 2px;
+    animation: wave 0.8s ease-in-out infinite;
+  }
+  .music-wave span:nth-child(1) { height: 6px;  animation-delay: 0s; }
+  .music-wave span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+  .music-wave span:nth-child(3) { height: 9px;  animation-delay: 0.3s; }
+  .music-wave span:nth-child(4) { height: 12px; animation-delay: 0.1s; }
+  .music-wave.paused span { animation-play-state: paused; }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(1); }
+    50%       { transform: scaleY(0.3); }
+  }
+
+  /* ── Success Overlay ────────────────────────── */
+  .success {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,240,250,0.65);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    text-align: center;
+    padding: 24px;
+  }
+  .success.show { opacity: 1; pointer-events: all; }
+
+  .success-emoji {
+    font-size: 90px;
+    animation: bigBounce 1s cubic-bezier(.34,1.56,.64,1) forwards;
+    display: block;
+    margin-bottom: 20px;
+  }
+  @keyframes bigBounce {
+    0%   { transform: scale(0) rotate(-20deg); opacity:0; }
+    60%  { transform: scale(1.2) rotate(8deg); opacity:1; }
+    100% { transform: scale(1) rotate(0deg);  opacity:1; }
+  }
+
+  .success-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--rose);
+    text-shadow: 0 2px 20px rgba(255,95,158,0.3);
+    margin-bottom: 12px;
+    animation: slideUp 0.7s 0.2s ease both;
+  }
+  .success-sub {
+    font-size: 1.15rem;
+    color: var(--text);
+    font-weight: 600;
+    animation: slideUp 0.7s 0.4s ease both;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity:0; }
+    to   { transform: translateY(0);    opacity:1; }
+  }
+
+  /* Confetti canvas */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 190;
+  }
+
+  /* ── Decorative corner hearts ────────────────── */
+  .corner {
+    position: fixed;
+    font-size: 28px;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 2;
+    animation: cornerFloat 5s ease-in-out infinite;
+  }
+  .c1 { top: 20px; left: 24px; animation-delay: 0s; }
+  .c2 { top: 20px; right: 24px; animation-delay: 1s; }
+  .c3 { bottom: 20px; left: 24px; animation-delay: 2s; }
+  .c4 { bottom: 20px; right: 24px; animation-delay: 0.5s; }
+  @keyframes cornerFloat {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-10px) scale(1.15); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* ── Responsive ─────────────────────────────── */
+  @media (max-width: 480px) {
+    .card { padding: 40px 28px 38px; }
+    .btn  { padding: 13px 28px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Corner decorations -->
+<div class="corner c1">🌸</div>
+<div class="corner c2">✨</div>
+<div class="corner c3">💫</div>
+<div class="corner c4">🌸</div>
+
+<!-- Particle canvas -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Confetti canvas -->
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Music toggle -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+  <span class="music-icon">🎵</span>
+  <div class="music-wave" id="musicWave">
+    <span></span><span></span><span></span><span></span>
+  </div>
+</button>
+
+<!-- Main card -->
+<div class="card">
+  <span class="character" id="bear">🧸</span>
+
+  <h1 id="heading"></h1>
+
+  <p class="subtitle" id="subtitle"></p>
+
+  <div class="divider" id="divider">
+    <span>💖</span>
+  </div>
+
+  <div class="btn-row" id="btnRow">
+    <button class="btn btn-yes" id="yesBtn" onclick="sayYes()">Yes 💕</button>
+  </div>
+</div>
+
+<!-- No button (fixed, outside card so it can roam freely) -->
+<button class="btn btn-no" id="noBtn">No 😢</button>
+
+<!-- Success screen -->
+<div class="success" id="successScreen">
+  <span class="success-emoji">🥰</span>
+  <div class="success-title">YAYYY!! 💖</div>
+  <div class="success-sub">I knew you'd say yes!! Let's make it the best night ever! 🌟✨</div>
+</div>
+
+<!-- Hidden audio -->
+<audio id="bgMusic" loop>
+  <!--
+    We generate a soft romantic tone via Web Audio API.
+    No external file needed!
+  -->
+</audio>
+
+<script>
+/* ══════════════════════════════════════════════════
+   1. PARTICLE SYSTEM  (floating hearts & sparkles)
+══════════════════════════════════════════════════ */
+const canvas  = document.getElementById('particleCanvas');
+const ctx     = canvas.getContext('2d');
+const symbols = ['💖','✨','🌸','💕','⭐','💫','🩷'];
+let particles = [];
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function spawnParticle() {
+  particles.push({
+    x:    Math.random() * canvas.width,
+    y:    canvas.height + 20,
+    sym:  symbols[Math.floor(Math.random() * symbols.length)],
+    size: 14 + Math.random() * 20,
+    vx:   (Math.random() - 0.5) * 0.8,
+    vy:   -(0.5 + Math.random() * 1.2),
+    alpha: 0.6 + Math.random() * 0.4,
+    rot:  Math.random() * Math.PI * 2,
+    rotV: (Math.random() - 0.5) * 0.03,
+    life: 1
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (Math.random() < 0.08) spawnParticle();
+
+  particles = particles.filter(p => p.alpha > 0.02);
+  particles.forEach(p => {
+    p.x   += p.vx;
+    p.y   += p.vy;
+    p.rot += p.rotV;
+    p.alpha -= 0.0025;
+
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.font = `${p.size}px serif`;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.sym, 0, 0);
+    ctx.restore();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+
+/* ══════════════════════════════════════════════════
+   2. TYPEWRITER  (heading + subtitle)
+══════════════════════════════════════════════════ */
+const headingText  = 'Will you go to prom with me? 💖';
+const subtitleText = 'I promise snacks, fun, and zero awkward dancing\n(okay maybe a little 😄)';
+
+const headingEl  = document.getElementById('heading');
+const subtitleEl = document.getElementById('subtitle');
+const dividerEl  = document.getElementById('divider');
+const btnRowEl   = document.getElementById('btnRow');
+
+// Build cursor
+const cursor = document.createElement('span');
+cursor.className = 'cursor';
+headingEl.appendChild(cursor);
+
+let hIdx = 0;
+function typeHeading() {
+  if (hIdx < headingText.length) {
+    const t  = document.createTextNode(headingText[hIdx]);
+    headingEl.insertBefore(t, cursor);
+    hIdx++;
+    setTimeout(typeHeading, 55 + Math.random() * 35);
+  } else {
+    cursor.style.display = 'none';
+    setTimeout(typeSubtitle, 300);
+  }
+}
+
+let sIdx = 0;
+function typeSubtitle() {
+  subtitleEl.classList.add('show');
+  if (sIdx < subtitleText.length) {
+    const ch = subtitleText[sIdx];
+    if (ch === '\n') {
+      subtitleEl.appendChild(document.createElement('br'));
+    } else {
+      subtitleEl.appendChild(document.createTextNode(ch));
+    }
+    sIdx++;
+    setTimeout(typeSubtitle, 28 + Math.random() * 20);
+  } else {
+    dividerEl.classList.add('show');
+    btnRowEl.classList.add('show');
+    setTimeout(positionNoBtn, 800);
+  }
+}
+
+setTimeout(typeHeading, 600);
+
+
+/* ══════════════════════════════════════════════════
+   3. NO BUTTON  — runs away!
+══════════════════════════════════════════════════ */
+const noBtn   = document.getElementById('noBtn');
+const margin  = 16;
+let noPlaced  = false;
+
+function positionNoBtn() {
+  if (!noPlaced) {
+    // Initial position: to the right of Yes button
+    const yesRect = document.getElementById('yesBtn').getBoundingClientRect();
+    noBtn.style.top  = yesRect.top + 'px';
+    noBtn.style.left = (yesRect.right + 20) + 'px';
+    noPlaced = true;
+  }
+}
+
+function escape() {
+  const bw = noBtn.offsetWidth;
+  const bh = noBtn.offsetHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  let nx, ny;
+  // Pick a random edge zone to flee to
+  const zone = Math.floor(Math.random() * 4);
+  if (zone === 0) { nx = Math.random()*(vw-bw-margin*2)+margin;    ny = margin; }
+  else if (zone===1) { nx = vw-bw-margin;  ny = Math.random()*(vh-bh-margin*2)+margin; }
+  else if (zone===2) { nx = Math.random()*(vw-bw-margin*2)+margin; ny = vh-bh-margin; }
+  else  { nx = margin; ny = Math.random()*(vh-bh-margin*2)+margin; }
+
+  noBtn.style.transition = 'top 0.28s cubic-bezier(.34,1.56,.64,1), left 0.28s cubic-bezier(.34,1.56,.64,1)';
+  noBtn.style.top  = ny + 'px';
+  noBtn.style.left = nx + 'px';
+
+  // Wiggle the bear
+  const bear = document.getElementById('bear');
+  bear.style.transform = 'scale(1.3) rotate(15deg)';
+  setTimeout(() => bear.style.transform = '', 300);
+}
+
+noBtn.addEventListener('mouseover',  escape);
+noBtn.addEventListener('touchstart', escape, { passive: true });
+noBtn.addEventListener('click',      escape);
+
+
+/* ══════════════════════════════════════════════════
+   4. YES BUTTON
+══════════════════════════════════════════════════ */
+function sayYes() {
+  document.getElementById('successScreen').classList.add('show');
+  launchConfetti();
+  launchHeartBurst();
+}
+
+
+/* ══════════════════════════════════════════════════
+   5. CONFETTI
+══════════════════════════════════════════════════ */
+const confCanvas = document.getElementById('confettiCanvas');
+const cctx       = confCanvas.getContext('2d');
+let confetti     = [];
+
+confCanvas.width  = window.innerWidth;
+confCanvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  confCanvas.width  = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+});
+
+const confColors = ['#ff87b2','#c9a7eb','#a8d8ea','#ffb3d1','#f7c6e8','#ffd6e7','#b5e8d5'];
+const confEmoji  = ['💖','🌸','✨','💕','🌟','💫'];
+
+function launchConfetti() {
+  for (let i = 0; i < 120; i++) {
+    const isEmoji = Math.random() < 0.3;
+    confetti.push({
+      x:    Math.random() * confCanvas.width,
+      y:    -10,
+      w:    isEmoji ? 20 : 8 + Math.random() * 10,
+      h:    isEmoji ? 20 : 5 + Math.random() * 8,
+      color: confColors[Math.floor(Math.random() * confColors.length)],
+      emoji: isEmoji ? confEmoji[Math.floor(Math.random() * confEmoji.length)] : null,
+      vx:   (Math.random() - 0.5) * 5,
+      vy:   2 + Math.random() * 4,
+      rot:  Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.15,
+      alpha: 1
+    });
+  }
+  animateConfetti();
+}
+
+function animateConfetti() {
+  cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  confetti = confetti.filter(c => c.alpha > 0.02 && c.y < confCanvas.height + 40);
+
+  confetti.forEach(c => {
+    c.x   += c.vx;
+    c.y   += c.vy;
+    c.rot += c.rotV;
+    c.vy  += 0.06; // gravity
+    if (c.y > confCanvas.height * 0.7) c.alpha -= 0.012;
+
+    cctx.save();
+    cctx.globalAlpha = c.alpha;
+    cctx.translate(c.x, c.y);
+    cctx.rotate(c.rot);
+    if (c.emoji) {
+      cctx.font = `${c.w}px serif`;
+      cctx.textAlign = 'center';
+      cctx.textBaseline = 'middle';
+      cctx.fillText(c.emoji, 0, 0);
+    } else {
+      cctx.fillStyle = c.color;
+      cctx.fillRect(-c.w/2, -c.h/2, c.w, c.h);
+    }
+    cctx.restore();
+  });
+
+  if (confetti.length > 0) requestAnimationFrame(animateConfetti);
+}
+
+/* Heart burst from center */
+function launchHeartBurst() {
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  for (let i = 0; i < 30; i++) {
+    const angle = (i / 30) * Math.PI * 2;
+    const speed = 2 + Math.random() * 5;
+    particles.push({
+      x:    cx, y: cy,
+      sym:  '💖',
+      size: 22 + Math.random() * 20,
+      vx:   Math.cos(angle) * speed,
+      vy:   Math.sin(angle) * speed - 1,
+      alpha: 1,
+      rot:  0, rotV: (Math.random()-0.5)*0.1,
+      life: 1
+    });
+  }
+}
+
+
+/* ══════════════════════════════════════════════════
+   6. MUSIC  (Web Audio — gentle sine melody)
+══════════════════════════════════════════════════ */
+let audioCtx   = null;
+let isPlaying  = false;
+let masterGain = null;
+let loopTimeout;
+
+// Simple lullaby-like note sequence (freq, duration ms)
+const melody = [
+  [523.25,400],[587.33,400],[659.25,400],[698.46,400],
+  [783.99,600],[698.46,200],[659.25,400],[587.33,400],
+  [523.25,800],[0,200],
+  [659.25,400],[698.46,400],[783.99,400],[880.00,400],
+  [987.77,600],[880.00,200],[783.99,400],[698.46,400],
+  [659.25,800],[0,400]
+];
+
+function playMelody(idx) {
+  if (!isPlaying) return;
+  const [freq, dur] = melody[idx % melody.length];
+
+  if (freq > 0 && audioCtx) {
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    // Soft envelope
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.18, audioCtx.currentTime + dur/1000 - 0.06);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + dur/1000);
+
+    // Second harmonic (gentle)
+    const osc2 = audioCtx.createOscillator();
+    const g2   = audioCtx.createGain();
+    osc2.connect(g2); g2.connect(masterGain);
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, audioCtx.currentTime);
+    g2.gain.setValueAtTime(0, audioCtx.currentTime);
+    g2.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.04);
+    g2.gain.linearRampToValueAtTime(0, audioCtx.currentTime + dur/1000);
+
+    osc.start(); osc.stop(audioCtx.currentTime + dur/1000 + 0.01);
+    osc2.start(); osc2.stop(audioCtx.currentTime + dur/1000 + 0.01);
+  }
+
+  loopTimeout = setTimeout(() => playMelody(idx + 1), dur);
+}
+
+function toggleMusic() {
+  const wave = document.getElementById('musicWave');
+  const btn  = document.getElementById('musicBtn');
+
+  if (!isPlaying) {
+    // Start
+    if (!audioCtx) {
+      audioCtx   = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    isPlaying = true;
+    wave.classList.remove('paused');
+    btn.querySelector('.music-icon').textContent = '🎶';
+    playMelody(0);
+  } else {
+    isPlaying = false;
+    clearTimeout(loopTimeout);
+    wave.classList.add('paused');
+    btn.querySelector('.music-icon').textContent = '🎵';
+    // Fade out
+    if (masterGain) {
+      masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+      setTimeout(() => {
+        if (!isPlaying) masterGain.gain.value = 0.7;
+      }, 400);
+    }
+  }
+}
+</script>
+</body>
+</html>
